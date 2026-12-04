@@ -84,27 +84,27 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 - **AI:** allowed.
 - **Feeds project:** metric choice.
 
-### Week 4. Neural networks
-- **Can do:** compute a 1-hidden-layer ReLU forward pass by hand. Explain a network as a piecewise-linear function. Implement an L-layer forward pass with matrices. Explain why stacked linear layers collapse.
-- **Source:** UDL ch3 §3.1-3.4 (pp 25-35), ch4 §4.1-4.3 (pp 41-48). Notebooks 3.1-3.3, 4.1, 4.3.
-- **Hands-on:** hand-fit puzzle: set weights by hand to match a bumpy 1D curve. Students feel why automatic training is needed.
-- **Deliverable:** forward-pass notebook plus the hand-fit score.
-- **Class adds:** parameter count is the dimension of the search space.
+### Week 4. Neural networks, part 1
+- **Can do:** explain why logistic regression cannot separate non-linearly-separable data. Explain a hidden ReLU unit as a line that switches on at one side, and a hidden layer as a set of lines the output combines. Implement a 1-hidden-layer forward pass with matrices. Explain why stacked linear layers collapse. Train a small network with the numerical gradient and say why that does not scale.
+- **Source:** UDL ch3 §3.1-3.4 (pp 25-35). Notebooks 3.1-3.3.
+- **Hands-on:** a 6-unit network designed by hand that separates the ring data (100%); an easy hand-fit puzzle with 6 sliders (3 bend positions, 3 slopes), with a 10-slider bonus; an 8-unit network (33 numbers) trained with gradient descent on the numerical gradient; a run-only estimate of the numerical gradient's cost on MNIST.
+- **Deliverable:** notebook, puzzle MSE below 0.15, three understanding questions.
+- **Class adds:** parameter count is the dimension of the search space. Measuring a slope (numerical gradient) versus asking "better or worse?" (hill climbing, Week 9).
 - **AI:** allowed.
 - **Feeds project:** model choice vocabulary.
 
-### Week 5. Backpropagation and initialization (hardest of the first half)
-- **Can do:** apply the chain rule on a scalar 2-layer graph by hand. Implement backprop for a 2-layer MLP in NumPy and verify it with a gradient check. Train it on XOR. Explain why initialization scale matters.
-- **Source:** UDL ch7 §7.1-7.5 (pp 96-110). Notebooks 7.1, 7.2, 7.3.
-- **Hands-on:** a 30-line scalar autograd built live, then the matrix version.
-- **Deliverable:** notebook with a passing gradient check.
+### Week 5. Neural networks, part 2: backpropagation and MNIST (hardest of the first half)
+- **Can do:** apply the chain rule on a 2-layer network by hand. Implement backprop for a 2-layer MLP in NumPy and verify it against Week 4's numerical gradient. Train a 784-128-10 network on MNIST from scratch in NumPy.
+- **Source:** UDL ch7 §7.1-7.5 (pp 96-110), §7.5 (initialization) only skimmed; ch4 §4.1-4.3 (pp 41-48) for deeper networks. Notebooks 7.1, 7.2.
+- **Hands-on:** backprop for the Week 4 ring network checked against `gradien_numerik`, then the same code on MNIST.
+- **Deliverable:** notebook with a passing gradient check and an MNIST accuracy.
 - **Class adds:** a gradient check is an oracle for any objective you code. Backprop is cheap gradients, which is exactly what W9+ problems lack.
 - **AI:** **required** bug hunt: a provided backprop has 2 planted bugs. Use the gradient check to locate each one. Assistants may help, the notebook must show how the check found the bug.
 - **Feeds project:** testing mindset. Extra clinic this week.
 
-### Week 6. PyTorch, momentum and Adam (supplement week)
-- **Can do:** create tensors and use autograd. Rebuild W5's network in PyTorch and match the loss curve. Run SGD, momentum and Adam and explain momentum in one sentence. Write a training loop (zero_grad, forward, loss, backward, step) and spot common mistakes.
-- **Source:** UDL ch6 §6.3-6.5 (pp 86-91), Notebooks 6.3-6.5. Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
+### Week 6. PyTorch, initialization, momentum and Adam (supplement week)
+- **Can do:** create tensors and use autograd. Rebuild W5's MNIST network in PyTorch and match the loss curve. Explain why initialization scale matters (moved here from Week 5). Run SGD, momentum and Adam and explain momentum in one sentence. Write a training loop (zero_grad, forward, loss, backward, step) and spot common mistakes.
+- **Source:** UDL ch6 §6.3-6.5 (pp 86-91), ch7 §7.5 (initialization, read in Week 5), Notebooks 6.3-6.5, 7.3. Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
 - **Hands-on:** optimizer race on the Rosenbrock function, the same function the metaheuristics use in W9-W10.
 - **Deliverable:** NumPy-versus-PyTorch comparison plus a training loop with a planted bug (forgotten zero_grad).
 - **Class adds:** one test function, many tools. Luke §11.2 test problems (pp 221-226) give the shared benchmark set.
