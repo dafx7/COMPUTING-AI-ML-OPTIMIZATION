@@ -6,12 +6,12 @@ Mentor-facing (English, with Indonesian lines to say aloud). Projector deck: `..
 
 Two halves.
 
-1. **Intuition, 45 minutes, slides 3 to 12.** What a gradient means (how much the loss moves when one weight is nudged), the chain rule as a chain of nudges on a network with one neuron per layer, ReLU as a gate, many paths adding up, the four backward steps, and why going backwards is cheap. The style is 3Blue1Brown: pictures and one worked example, no matrix calculus.
-2. **Live coding, 65 minutes, slides 13 to 15.** A 784-128-10 network that reads handwritten digits, written from scratch in NumPy while students type along: forward pass, loss, backward pass, a slope check, training with mini-batches, results. It reaches about 97% on the test set in a few seconds.
+1. **Intuition, 45 minutes, slides 3 to 15.** Where the inputs come from (data → input features → model, and who makes the features), what a gradient means (how much the loss moves when one weight is nudged), the chain rule as a chain of nudges on a network with one neuron per layer, ReLU as a gate, many paths adding up, the four backward steps, and why going backwards is cheap. The style is 3Blue1Brown: pictures and one worked example, no matrix calculus.
+2. **Live coding, 65 minutes, slides 16 to 18.** A 784-128-10 network that reads handwritten digits, written from scratch in NumPy while students type along: forward pass, loss, backward pass, a slope check, training with mini-batches, results. It reaches about 97% on the test set in a few seconds.
 
 Design choices:
 - **10 sigmoid outputs, not softmax.** Each output is Week 3's logistic regression ("is this a 3?"), the loss is Week 3's BCE summed over the 10 outputs, and the output error is still `p − y`. Nothing new to derive. Softmax can come up in Week 6.
-- **Mini-batches of 64.** One sentence of explanation (slide 14); the details are for Week 6.
+- **Mini-batches of 64.** One sentence of explanation (slide 17); the details are for Week 6.
 - **No bug hunt this week.** The one slope check in step 5 is the "is it right?" habit.
 - Initialization is not discussed: the weights start as `normal(0, 0.05)`. Week 6 explains why the scale matters.
 
@@ -19,17 +19,41 @@ Design choices:
 
 | Min | Slides | Block |
 |---|---|---|
-| 0–5 | 1–4 | Goal (the digits we will read), what Play does, 101,770 slopes per step |
-| 5–13 | 5 | What a gradient means: nudge one weight, the loss moves by slope × nudge |
-| 13–30 | 6–8 | The chain of one neuron per layer, the same chain with numbers and a real nudge, ReLU as a gate |
-| 30–40 | 9–11 | One hidden unit talks to 10 outputs, the four backward steps, the cost |
-| 40–45 | 12 | The four steps in NumPy with shapes |
-| 45–110 | 13, 14, 15 | Live coding steps 1 to 7 (slide 14 during step 6, slide 15 at the end) |
-| 110–120 | 16–18 | Homework, Week 6 |
+| 0–2 | 1–3 | Goal: the digits we will read |
+| 2–10 | 4–6 | Data → input features → model: same model, more inputs; an image is 784 numbers; who makes the features |
+| 10–17 | 7–8 | What Play does, 101,770 slopes per step; what a gradient means: slope × nudge |
+| 17–32 | 9–11 | The chain of one neuron per layer, the same chain with numbers and a real nudge, ReLU as a gate |
+| 32–40 | 12–14 | One hidden unit talks to 10 outputs, the four backward steps, the cost |
+| 40–45 | 15 | The four steps in NumPy with shapes |
+| 45–110 | 16, 17, 18 | Live coding steps 1 to 7 (slide 17 during step 6, slide 18 at the end) |
+| 110–120 | 19–21 | Homework, Week 6 |
 
-If the intuition half runs long, cut slide 11 (cost) to one sentence. Do not cut the live coding below 60 minutes.
+If the intuition half runs long, cut slide 14 (cost) to one sentence. Do not cut the live coding below 60 minutes.
 
-## 3. The worked example (slides 6 and 7)
+## 3. Data → input features → model (slides 4 to 6)
+
+The bridge from Weeks 1 to 4. One table and one sentence to repeat all session:
+
+| Week | Data | Input features x | Model |
+|---|---|---|---|
+| 1 | hours of study | x: 1 number | w · x + a |
+| 3 | hours of study and of sleep | x₁, x₂: 2 numbers | σ(w₁x₁ + w₂x₂ + a) |
+| 4 | points on a ring | x₁, x₂, or hand-made x₁², x₂² | Playground: hidden layer |
+| 5 | an image of a digit | 784 pixel values | hidden layer, then 10 × Week 3 |
+
+> **Neural network = features it makes itself + Week 3's logistic regression on top.**
+
+- Slide 4: the model is always weights · features + bias; only the length of x changes (1, 2, 784). Before slide 5, ask *"Kalau datanya gambar, fiturnya apa?"*
+- Slide 5: flatten 28 × 28 row by row into 784 numbers; one image = one row of X. The 6 × 6 patch on the slide is `X_train[0].reshape(28, 28)[5:11, 12:18]`, the same cell students run in step 1.
+- Slide 6: in Week 4 we chose x₁² + x₂² by hand and a straight cut was enough. For images nobody can choose features by hand; each hidden unit learns one (the pictures are the real hidden-unit weights from today's run, shown again in step 7). The output layer is ten Week 3 models reading 128 learned features instead of 784 pixels.
+
+Measured here: the same ten sigmoid outputs trained straight on the pixels (no hidden layer, 3 epochs) reach about 91% on the test set; with the 128 learned features, 97.4%. Use this if a student asks why we need the hidden layer at all.
+
+Lines to say:
+- Slide 4: *"Modelnya selalu bobot kali fitur ditambah bias. Yang berubah hanya berapa banyak fiturnya."*
+- Slide 6: *"Pekan lalu kita yang memilih fiturnya. Untuk gambar, network yang memilih sendiri."*
+
+## 4. The worked example (slides 9 and 10)
 
 One neuron per layer, no biases: x = 2, w₁ = 0.5, w₂ = −1, y = 1.
 
@@ -46,12 +70,12 @@ One neuron per layer, no biases: x = 2, w₁ = 0.5, w₂ = −1, y = 1.
 ∂L/∂w₂ = (p − y) · h₁ = **−0.731**: increasing w₂ (towards 0) lowers the loss. Ask students to work this one out themselves after the w₁ chain.
 
 Lines to say:
-- Slide 5: *"Kalau bobot ini saya geser sedikit, loss-nya berubah berapa? Itulah gradien: satu angka untuk setiap bobot."*
-- Slide 6: *"Nudge-nya berjalan sepanjang rantai. Di setiap mata rantai, dikalikan dengan kemiringan mata rantai itu."*
-- Slide 8: *"ReLU itu gerbang: kalau z positif, nudge lewat; kalau negatif, nudge berhenti."*
-- Slide 9: *"Satu hidden unit dimarahi oleh sepuluh output sekaligus. Semua omelannya dijumlahkan."*
+- Slide 8: *"Kalau bobot ini saya geser sedikit, loss-nya berubah berapa? Itulah gradien: satu angka untuk setiap bobot."*
+- Slide 9: *"Nudge-nya berjalan sepanjang rantai. Di setiap mata rantai, dikalikan dengan kemiringan mata rantai itu."*
+- Slide 11: *"ReLU itu gerbang: kalau z positif, nudge lewat; kalau negatif, nudge berhenti."*
+- Slide 12: *"Satu hidden unit dimarahi oleh sepuluh output sekaligus. Semua omelannya dijumlahkan."*
 
-## 4. Live coding script (slides 13 to 15)
+## 5. Live coding script (slides 16 to 18)
 
 The lead mentor types in the empty notebook on the projector; a second mentor walks around and fixes typos. Run every cell right after typing it. Pace for the slowest third of the room. Students have already run the helper cell (it downloads MNIST once).
 
@@ -63,6 +87,13 @@ tampilkan_digit(X_train[:10], y_train[:10])
 ```
 
 Output: `(60000, 784) (60000,) (10000, 784)` and ten digits. Say: *"Satu gambar = 784 angka antara 0 dan 1."*
+
+```python
+gambar = X_train[0].reshape(28, 28)
+print(gambar[5:11, 12:18].round(1))   # potongan 6 x 6 dari angka 5, sama seperti di slide
+```
+
+Output: the 6 × 6 patch from slide 5 (top row `0. 0.1 0.1 0.1 0.5 0.5`). Say: *"Ini input feature kita: seperti jam belajar di Pekan 1, hanya ada 784."*
 
 ```python
 Y_train = np.eye(10)[y_train]   # one-hot: (60000, 10)
@@ -135,7 +166,7 @@ Output: 6.88. Week 3's BCE for each output, summed over 10 outputs (`axis=1`), a
 
 ### Step 4. The backward pass (15 min)
 
-Put slide 12 on the projector and type line by line, saying which step of slide 10 each line is.
+Put slide 15 on the projector and type line by line, saying which step of slide 13 each line is.
 
 ```python
 def backward(X, Y):
@@ -153,7 +184,7 @@ def backward(X, Y):
 
 - `dS`: step 1. `/ n` because the loss is an average.
 - `dW2`, `db2`: step 2, error × hidden value; the `@` adds up the images.
-- `dH`: step 3, slide 9's sum over the 10 outputs is this one product.
+- `dH`: step 3, slide 12's sum over the 10 outputs is this one product.
 - `dZ1`: step 3, the ReLU gate.
 - `dW1`, `db1`: step 4, blame × pixel.
 
@@ -184,11 +215,11 @@ cek_satu_bobot(W1, dW1, 5, 400)    # piksel 400 ada di tengah gambar
 cek_satu_bobot(W1, dW1, 12, 350)
 ```
 
-Output: four lines, the two numbers agree to 8 digits (0.10511297, 0.02941214, 0.00976891, −0.00212215). This is slide 7's real nudge, in code. If a student picks a pixel near the border (for example column 0), both numbers are 0: border pixels are always black, so their weights never matter.
+Output: four lines, the two numbers agree to 8 digits (0.10511297, 0.02941214, 0.00976891, −0.00212215). This is slide 10's real nudge, in code. If a student picks a pixel near the border (for example column 0), both numbers are 0: border pixels are always black, so their weights never matter.
 
 ### Step 6. Training with mini-batches (10 min)
 
-Show slide 14 first.
+Show slide 17 first.
 
 ```python
 eta = 0.5
@@ -229,9 +260,9 @@ Output: 259 wrong out of 10,000. Look at the mistakes together: many are digits 
 tampilkan_bobot(W1)
 ```
 
-Each hidden unit's 784 weights drawn as a 28 × 28 picture: blobs and strokes, the "features" from Week 4's "hidden layers learn their own inputs". A few stay noisy: units that are rarely active keep most of their random start (the ReLU gate blocks their gradient), and the speckle at the border never changes because border pixels are always 0.
+Each hidden unit's 784 weights drawn as a 28 × 28 picture: blobs and strokes. Go back to slide 6: these are the features the network made for itself, and the output layer is ten Week 3 models reading them. A few stay noisy: units that are rarely active keep most of their random start (the ReLU gate blocks their gradient), and the speckle at the border never changes because border pixels are always 0.
 
-Then slide 15: ask for guesses, run one or two if time (change `n_hidden` or `eta`, then Runtime → Run after from the step 2 cell). The rest is homework.
+Then slide 18: ask for guesses, run one or two if time (change `n_hidden` or `eta`, then Runtime → Run after from the step 2 cell). The rest is homework.
 
 ### Common typos
 
@@ -243,7 +274,7 @@ Then slide 15: ask for guesses, run one or two if time (change `n_hidden` or `et
 | accuracy is stuck after rerunning cells out of order | the weights kept training; rerun from the step 2 cell |
 | step 7 shows the untrained network | the step 2 cell was run again after training |
 
-## 5. Homework: expected results
+## 6. Homework: expected results
 
 Measured with the notebook as written (seed 0, 3 epochs):
 
@@ -255,13 +286,14 @@ Measured with the notebook as written (seed 0, 3 epochs):
 | 16 | 0.5 | 93.7% | fewer features |
 | 512 | 0.5 | 97.8% | small gain, more than twice the time |
 
-Expected answers to the four questions:
+Expected answers to the five questions:
 1. A nudge to w₁ changes h₁, and h₁ reaches the loss only through w₂ (z₂ = w₂h₁). How much the loss feels that nudge depends on how strongly w₂ passes it on.
 2. Zero. ReLU's slope is 0 for z < 0, so a small nudge to that unit's weights leaves h = 0 and the loss unchanged. Images where the unit is active still give it a gradient.
 3. The numerical gradient needs 2 forward passes per parameter: 203,540 per step. Backprop gets all 101,770 slopes from one forward and one backward pass, because each backward step reuses the one before it.
 4. The loss jumps and the accuracy falls to about 10%. As in Week 2, with η too large each step overshoots the valley.
+5. The 784 pixel brightness values, one number per pixel. x₁² + x₂² was a feature we chose by hand for the ring; the hidden layer's 128 features are learned from the data by backprop, because nobody can choose good features for images by hand.
 
-## 6. Before class
+## 7. Before class
 
 - Check that Colab opens the notebook from the repo, and that the MNIST download (storage.googleapis.com, 11 MB) works on the lab network. Ask students to run the helper cell at the start, before the lecture.
 - The lead mentor has the finished notebook on a second screen, not the projector.

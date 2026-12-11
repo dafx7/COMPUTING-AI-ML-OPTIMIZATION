@@ -94,10 +94,10 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 - **Feeds project:** model choice vocabulary.
 
 ### Week 5. Neural networks, part 2: backpropagation and MNIST (hardest of the first half)
-- **Can do:** explain a gradient as "how much the loss moves when one weight is nudged". Follow the chain rule on a network with one neuron per layer, multiplying local slopes. Explain ReLU as a gate for gradients and why a hidden unit's blame is a sum over the outputs. Write the forward and backward pass for a 784-128-10 network in NumPy and train it on MNIST with mini-batches.
+- **Can do:** describe any dataset as data → input features → model, and explain a hidden layer as learned features with Week 3's logistic regression on top. Explain a gradient as "how much the loss moves when one weight is nudged". Follow the chain rule on a network with one neuron per layer, multiplying local slopes. Explain ReLU as a gate for gradients and why a hidden unit's blame is a sum over the outputs. Write the forward and backward pass for a 784-128-10 network in NumPy and train it on MNIST with mini-batches.
 - **Source:** UDL ch7 §7.1-7.4 (pp 96-107). Optional video: 3Blue1Brown, Neural Networks chapters 2 to 4.
 - **Format:** 45 minutes of intuition (3Blue1Brown style, one worked example with a real nudge), then 65 minutes of live coding that students type along in a notebook with only the helper cell filled in. Output layer: 10 sigmoids with Week 3's BCE, so the output error stays `p − y` and softmax is not needed.
-- **Deliverable:** the finished notebook, an experiment table (learning rate and hidden units, guess first) and four understanding questions.
+- **Deliverable:** the finished notebook, an experiment table (learning rate and hidden units, guess first) and five understanding questions.
 - **Class adds:** a few slopes checked against the numerical gradient, as the "is it right?" habit. Backprop is cheap gradients, which is exactly what W9+ problems lack.
 - **AI:** allowed. The planned bug hunt is dropped (decided for a simpler session); Week 6's planted-bug training loop remains.
 - **Feeds project:** testing mindset. Extra clinic this week.
