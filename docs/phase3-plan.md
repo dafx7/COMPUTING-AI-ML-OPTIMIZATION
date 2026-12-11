@@ -96,7 +96,7 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 ### Week 5. Neural networks, part 2: backpropagation and MNIST (hardest of the first half)
 - **Can do:** write the forward pass in NumPy, building the matrix form from the dot product (what `@` and the shapes mean). Apply the chain rule on a 2-layer network by hand. Implement backprop for a 2-layer MLP in NumPy and verify it against a numerical gradient. Train it on the ring data; MNIST from scratch if time allows, otherwise in Week 6.
 - **Source:** UDL ch7 §7.1-7.5 (pp 96-110), §7.5 (initialization) only skimmed; ch4 §4.1-4.3 (pp 41-48) for deeper networks. Notebooks 7.1, 7.2.
-- **Hands-on:** the network students built in Playground, now in NumPy; backprop checked against a numerical gradient. A draft notebook is in `week5/draft/`.
+- **Hands-on:** the network students built in Playground (2-8-1 on the ring), now in NumPy; the chain rule by hand on a two-unit example; backprop checked against a numerical gradient group by group. MNIST (784-64-10) is a run-only bonus with the same lines. Kit in `week5/`.
 - **Deliverable:** notebook with a passing gradient check.
 - **Class adds:** a gradient check is an oracle for any objective you code. Backprop is cheap gradients, which is exactly what W9+ problems lack.
 - **AI:** **required** bug hunt: a provided backprop has 2 planted bugs. Use the gradient check to locate each one. Assistants may help, the notebook must show how the check found the bug.
