@@ -26,7 +26,7 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 
 **Weekly time (my assumption, verify with students).** Reading 1.5 to 2 h (10 to 20 pages with an Indonesian reading guide), deliverable 1.5 to 2 h, class 2 h. From W9 the notebook shrinks to about 90 min and the project takes about 2.5 h.
 
-**AI policy per week.** Tools are allowed everywhere. Seven weeks carry a required "verify the assistant" task, listed in each week. Warm-ups and orals are closed-device.
+**AI policy per week.** Tools are allowed everywhere. Six weeks carry a required "verify the assistant" task (Week 5's was dropped), listed in each week. Warm-ups and orals are closed-device.
 
 **Grading (accepted default).** 40% weekly deliverables (completion plus one understanding question), 10% oral checkpoints (W8 individual oral 5%, W12 team prototype Q&A 5%), 50% final project (30 team, 20 individual oral). Attendance is a gate. Checkpoint 1 moved from W6 to W8 because W6 is PyTorch-heavy and W8 closes the from-scratch arc.
 
@@ -39,7 +39,7 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 | 2 | Gradient descent | UDL ch6 §6.1-6.2 | GD notebook + finite-difference check | |
 | 3 | Loss for classification | UDL ch5 | Logistic regression from scratch | |
 | 4 | Neural networks | UDL ch3 + ch4 | Forward pass + hand-fit puzzle | Merged chapters |
-| 5 | Backpropagation | UDL ch7 | Backprop + gradient check + bug hunt | Hardest week, clinic |
+| 5 | Backpropagation | UDL ch7 | MNIST from scratch (live coding) + experiments | Hardest week, clinic |
 | 6 | PyTorch, momentum, Adam | UDL ch6 §6.3-6.5 + D2L | NumPy vs PyTorch match | Supplement week |
 | 7 | Generalization and honest evaluation | UDL ch8 + ch9 (partial) | Leakage report | Heavy |
 | 8 | Checkpoint 1 | none | From-scratch trainer + oral | **Checkpoint, buffer, teams formed** |
@@ -94,17 +94,17 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 - **Feeds project:** model choice vocabulary.
 
 ### Week 5. Neural networks, part 2: backpropagation and MNIST (hardest of the first half)
-- **Can do:** write the forward pass in NumPy, building the matrix form from the dot product (what `@` and the shapes mean). Apply the chain rule on a 2-layer network by hand. Implement backprop for a 2-layer MLP in NumPy and verify it against a numerical gradient. Train it on the ring data; MNIST from scratch if time allows, otherwise in Week 6.
-- **Source:** UDL ch7 §7.1-7.5 (pp 96-110), §7.5 (initialization) only skimmed; ch4 §4.1-4.3 (pp 41-48) for deeper networks. Notebooks 7.1, 7.2.
-- **Hands-on:** the network students built in Playground (2-8-1 on the ring), now in NumPy; the chain rule by hand on a two-unit example; backprop checked against a numerical gradient group by group. MNIST (784-64-10) is a run-only bonus with the same lines. Kit in `week5/`.
-- **Deliverable:** notebook with a passing gradient check.
-- **Class adds:** a gradient check is an oracle for any objective you code. Backprop is cheap gradients, which is exactly what W9+ problems lack.
-- **AI:** **required** bug hunt: a provided backprop has 2 planted bugs. Use the gradient check to locate each one. Assistants may help, the notebook must show how the check found the bug.
+- **Can do:** explain a gradient as "how much the loss moves when one weight is nudged". Follow the chain rule on a network with one neuron per layer, multiplying local slopes. Explain ReLU as a gate for gradients and why a hidden unit's blame is a sum over the outputs. Write the forward and backward pass for a 784-128-10 network in NumPy and train it on MNIST with mini-batches.
+- **Source:** UDL ch7 §7.1-7.4 (pp 96-107). Optional video: 3Blue1Brown, Neural Networks chapters 2 to 4.
+- **Format:** 45 minutes of intuition (3Blue1Brown style, one worked example with a real nudge), then 65 minutes of live coding that students type along in a notebook with only the helper cell filled in. Output layer: 10 sigmoids with Week 3's BCE, so the output error stays `p − y` and softmax is not needed.
+- **Deliverable:** the finished notebook, an experiment table (learning rate and hidden units, guess first) and four understanding questions.
+- **Class adds:** a few slopes checked against the numerical gradient, as the "is it right?" habit. Backprop is cheap gradients, which is exactly what W9+ problems lack.
+- **AI:** allowed. The planned bug hunt is dropped (decided for a simpler session); Week 6's planted-bug training loop remains.
 - **Feeds project:** testing mindset. Extra clinic this week.
 
 ### Week 6. PyTorch, initialization, momentum and Adam (supplement week)
-- **Can do:** create tensors and use autograd. Rebuild W5's network in PyTorch and match the loss curve, then train it on MNIST. Explain why initialization scale matters (moved here from Week 5). Run SGD, momentum and Adam and explain momentum in one sentence. Write a training loop (zero_grad, forward, loss, backward, step) and spot common mistakes.
-- **Source:** UDL ch6 §6.3-6.5 (pp 86-91), ch7 §7.5 (initialization, read in Week 5), Notebooks 6.3-6.5, 7.3. Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
+- **Can do:** create tensors and use autograd. Rebuild W5's MNIST network in PyTorch and match the loss curve. Explain why initialization scale matters (moved here from Week 5). Run SGD, momentum and Adam and explain momentum in one sentence. Write a training loop (zero_grad, forward, loss, backward, step) and spot common mistakes.
+- **Source:** UDL ch6 §6.3-6.5 (pp 86-91), ch7 §7.5 (initialization), Notebooks 6.3-6.5, 7.3. Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
 - **Hands-on:** optimizer race on the Rosenbrock function, the same function the metaheuristics use in W9-W10.
 - **Deliverable:** NumPy-versus-PyTorch comparison plus a training loop with a planted bug (forgotten zero_grad).
 - **Class adds:** one test function, many tools. Luke §11.2 test problems (pp 221-226) give the shared benchmark set.

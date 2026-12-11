@@ -1,15 +1,16 @@
 # Week 5 kit: neural networks, part 2 (backpropagation)
 
-Week 4 trained networks by pressing Play in TensorFlow Playground. Today students write what Play does: the same 2-8-1 ring network (ReLU, then sigmoid) in NumPy, the chain rule by hand on a two-unit example, backprop for all 33 parameters, and a gradient check that proves it right. A required bug hunt uses the check to find two planted bugs. MNIST is a run-only bonus with the same lines.
+Week 4 trained networks by pressing Play in TensorFlow Playground. This week opens what Play does, in two halves:
+
+1. **Intuition (45 min).** What a gradient means (how much the loss moves when one weight is nudged), the chain rule as a chain of nudges on a network with one neuron per layer, ReLU as a gate, one hidden unit taking blame from all 10 outputs, and why going backwards is cheap. 3Blue1Brown style: pictures and one worked example.
+2. **Live coding (65 min).** A 784-128-10 network that reads handwritten digits, written from scratch in NumPy while students type along: forward pass, loss, backward pass, a slope check, training with mini-batches, results. About 97% on the MNIST test set in a few seconds.
+
+The 10 outputs are sigmoids with Week 3's BCE, so the output error is still `p − y` and no softmax is needed.
 
 | Folder | For | What |
 |---|---|---|
-| `slides/` | Mentors (projector) | 24-slide deck in English on the lab template, speaker notes with timings, PDF backup |
-| `notebooks/` | Students (Colab) | `01_backpropagation.ipynb`: a helper cell (data, plots, checks), then the forward pass from dot product to matrices (A), the hand example (B), backprop for all points (C), the gradient check (D), training and the cost of numerical gradients (E), the bug hunt (F), and MNIST as a bonus (G), each with an automatic check |
-| `fasilitator/` | Mentors only | `panduan-mentor.md` (run sheet, the hand example, expected numbers, bug hunt answers, discussion answers) and `kunci/` (answer key) |
-
-Flow: what Play does and the cost of the Week 2 numerical gradient, one unit as a dot product, all points as `X @ W.T + a` with shapes, the forward pass by hand, the chain rule, the five backward steps, the backward numbers, why a flat ReLU gets no gradient, the five steps in NumPy, the cost of backprop, the gradient check, the notebook, the bug hunt, MNIST, discussion, and the bridge to gradient-free search (Week 9) and PyTorch (Week 6).
-
-Initialization moved to Week 6. Softmax is shown, not derived.
+| `slides/` | Mentors (projector) | 18-slide deck in English on the lab template, speaker notes with timings, PDF backup |
+| `notebooks/` | Students (Colab) | `01_mnist_backprop.ipynb`: the helper cell (data download, plots) and a heading for each live-coding step with an empty cell to type into; the homework (experiment table, four questions) at the end |
+| `fasilitator/` | Mentors only | `panduan-mentor.md` (run sheet, the worked example, the live-coding script with the exact code and expected outputs, common typos, homework answers) and `kunci/` (the finished notebook) |
 
 Start with `fasilitator/panduan-mentor.md`.

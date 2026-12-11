@@ -1,135 +1,268 @@
 # Week 5 mentor guide: neural networks, part 2 (backpropagation, 2 hours)
 
-Mentor-facing (English, with Indonesian lines to say aloud). Projector deck: `../slides/Pertemuan-5-Neural-Networks-Part-2.pptx` (PDF backup next to it). Student notebook: `../notebooks/01_backpropagation.ipynb`. Answer key: `kunci/01_backpropagation_kunci.ipynb`.
+Mentor-facing (English, with Indonesian lines to say aloud). Projector deck: `../slides/Pertemuan-5-Neural-Networks-Part-2.pptx` (PDF backup next to it). Type-along notebook: `../notebooks/01_mnist_backprop.ipynb` (only the helper cell is filled in). Finished notebook: `kunci/01_mnist_backprop_kunci.ipynb`.
 
 ## 1. Idea of the session
 
-Week 4 ended on "what happens when you press Play?". The answer is gradient descent, as in Week 2, but the 2-8-1 ring network has 33 numbers, and each step needs the slope for every one of them. The Week 2 way (nudge one number up and down) needs 2 forward passes per parameter: 66 here, 203,540 for MNIST. Backpropagation gets all of them in one backward pass.
+Two halves.
 
-Three skills to take home:
-1. Write the forward pass in NumPy, building `X @ W.T + a` from the dot product, and read the shapes.
-2. Apply the chain rule on a small network by hand: start at `p − y` and go backwards, reusing each step.
-3. Implement backprop for all points, and prove it right with a gradient check, group by group.
+1. **Intuition, 45 minutes, slides 3 to 12.** What a gradient means (how much the loss moves when one weight is nudged), the chain rule as a chain of nudges on a network with one neuron per layer, ReLU as a gate, many paths adding up, the four backward steps, and why going backwards is cheap. The style is 3Blue1Brown: pictures and one worked example, no matrix calculus.
+2. **Live coding, 65 minutes, slides 13 to 15.** A 784-128-10 network that reads handwritten digits, written from scratch in NumPy while students type along: forward pass, loss, backward pass, a slope check, training with mini-batches, results. It reaches about 97% on the test set in a few seconds.
 
-This is the hardest session of the first half. Plan an extra clinic hour later in the week for anyone whose gradient check does not pass.
+Design choices:
+- **10 sigmoid outputs, not softmax.** Each output is Week 3's logistic regression ("is this a 3?"), the loss is Week 3's BCE summed over the 10 outputs, and the output error is still `p − y`. Nothing new to derive. Softmax can come up in Week 6.
+- **Mini-batches of 64.** One sentence of explanation (slide 14); the details are for Week 6.
+- **No bug hunt this week.** The one slope check in step 5 is the "is it right?" habit.
+- Initialization is not discussed: the weights start as `normal(0, 0.05)`. Week 6 explains why the scale matters.
 
 ## 2. Run sheet
 
 | Min | Slides | Block |
 |---|---|---|
-| 0–5 | 1–4 | What Play does, 33 slopes per step, the cost of numerical gradients |
-| 5–15 | 5–6 | One unit as a dot product, then `W @ x`, then `X @ W.T + a` with shapes |
-| 15–35 | 7–12 | Forward pass by hand (pairs), the chain rule, the five backward steps, the numbers, the dead unit |
-| 35–45 | 13–15 | The five steps in NumPy for all points, the cost, the gradient check |
-| 45–80 | 16 (19 stays up) | Notebook parts A to E in pairs |
-| 80–100 | 17 | Bug hunt (Part F), required |
-| 100–120 | 18, 20–23 | MNIST bonus on the projector, discussion, big picture, next week |
+| 0–5 | 1–4 | Goal (the digits we will read), what Play does, 101,770 slopes per step |
+| 5–13 | 5 | What a gradient means: nudge one weight, the loss moves by slope × nudge |
+| 13–30 | 6–8 | The chain of one neuron per layer, the same chain with numbers and a real nudge, ReLU as a gate |
+| 30–40 | 9–11 | One hidden unit talks to 10 outputs, the four backward steps, the cost |
+| 40–45 | 12 | The four steps in NumPy with shapes |
+| 45–110 | 13, 14, 15 | Live coding steps 1 to 7 (slide 14 during step 6, slide 15 at the end) |
+| 110–120 | 16–18 | Homework, Week 6 |
 
-## 3. The hand example (slides 7 to 12)
+If the intuition half runs long, cut slide 11 (cost) to one sentence. Do not cut the live coding below 60 minutes.
 
-One point x = (1, 2), y = 1, two hidden units:
+## 3. The worked example (slides 6 and 7)
 
-| | unit 1 | unit 2 |
+One neuron per layer, no biases: x = 2, w₁ = 0.5, w₂ = −1, y = 1.
+
+| | value | local slope |
 |---|---|---|
-| w | (1, −1) | (0.5, 1) |
-| a | 0.5 | −1 |
-| v | 2 | −1 |
+| z₁ = w₁x | 1 | ∂z₁/∂w₁ = x = 2 |
+| h₁ = ReLU(z₁) | 1 | ∂h₁/∂z₁ = 1 (z₁ > 0) |
+| z₂ = w₂h₁ | −1 | ∂z₂/∂h₁ = w₂ = −1 |
+| p = σ(z₂) | 0.269 | |
+| L = −ln p | 1.313 | ∂L/∂z₂ = p − y = −0.731 (Week 3) |
 
-c = 0.5.
+∂L/∂w₁ = (−0.731) · (−1) · 1 · 2 = **1.462**. Check with a real nudge: w₁ = 0.51 gives L = 1.3279, a change of 0.0147, against the predicted 1.462 × 0.01 = 0.0146.
 
-**Forward.**
+∂L/∂w₂ = (p − y) · h₁ = **−0.731**: increasing w₂ (towards 0) lowers the loss. Ask students to work this one out themselves after the w₁ chain.
 
-| | value | how |
-|---|---|---|
-| z₁ | −0.5 | 1·1 − 1·2 + 0.5 |
-| z₂ | 1.5 | 0.5·1 + 1·2 − 1 |
-| h | (0, 1.5) | ReLU |
-| s | −1 | 2·0 + (−1)·1.5 + 0.5 |
-| p | 0.269 | σ(−1) = 1 / (1 + e) |
-| L | 1.313 | −ln 0.269 |
+Lines to say:
+- Slide 5: *"Kalau bobot ini saya geser sedikit, loss-nya berubah berapa? Itulah gradien: satu angka untuk setiap bobot."*
+- Slide 6: *"Nudge-nya berjalan sepanjang rantai. Di setiap mata rantai, dikalikan dengan kemiringan mata rantai itu."*
+- Slide 8: *"ReLU itu gerbang: kalau z positif, nudge lewat; kalau negatif, nudge berhenti."*
+- Slide 9: *"Satu hidden unit dimarahi oleh sepuluh output sekaligus. Semua omelannya dijumlahkan."*
 
-**Backward.**
+## 4. Live coding script (slides 13 to 15)
 
-| | value | how |
-|---|---|---|
-| ds | −0.731 | p − y (Week 3) |
-| dv | (0, −1.097) | ds · h |
-| dc | −0.731 | ds |
-| dh | (−1.462, 0.731) | ds · v |
-| dz | (0, 0.731) | dh · [z > 0]: unit 1 is flat |
-| dW | [[0, 0], [0.731, 1.462]] | np.outer(dz, x) |
-| da | (0, 0.731) | dz |
+The lead mentor types in the empty notebook on the projector; a second mentor walks around and fixes typos. Run every cell right after typing it. Pace for the slowest third of the room. Students have already run the helper cell (it downloads MNIST once).
 
-Signs to read aloud: dv₂ is negative, so gradient descent increases v₂ (from −1 towards 0), which stops unit 2 from pulling p down. That is the right direction for a point with y = 1.
+### Step 1. Look at the data (5 min)
 
-**Board note for slide 9.** Week 3 derived ∂L/∂s = p − y for a sigmoid with BCE (the cancellation). Do not derive it again; point back to it. Everything new today is "multiply local slopes along a path".
+```python
+print(X_train.shape, y_train.shape, X_test.shape)
+tampilkan_digit(X_train[:10], y_train[:10])
+```
 
-**Board note for slide 10.** The order is the point. Step 3 needs ds, step 4 needs dh, step 5 needs dz. Each step reuses the previous one, so nothing is computed twice. Steps 2 and 5 are the same rule (slope at the layer's output times the layer's input), once per layer.
+Output: `(60000, 784) (60000,) (10000, 784)` and ten digits. Say: *"Satu gambar = 784 angka antara 0 dan 1."*
 
-## 4. Notebook: expected numbers
+```python
+Y_train = np.eye(10)[y_train]   # one-hot: (60000, 10)
+print(y_train[0], Y_train[0])
+```
 
-Data and starting weights are fixed, so every pair should see the same numbers.
+Output: `5 [0. 0. 0. 0. 0. 1. 0. 0. 0. 0.]`. Say: ten outputs, ten targets; for a 5 only output 5 should say yes.
 
-| Part | Check | Expected |
-|---|---|---|
-| A1 | `z_satu` | 1.5 |
-| A3 | BCE and accuracy at the starting weights | 0.6517, 61% |
-| B | the hand example | the tables above |
-| C | `backprop` with one point | equals Part B |
-| D3 | `tabel_cek(backprop)` | every group below 1e-6 (about 1e-11 here) |
-| E | BCE after 1 and 500 steps (η = 1) | 0.4274, then about 0.0024, accuracy 100% |
-| E2 | numerical gradient against backprop, one step | about 1.2 ms against 0.03 ms here, about 40 times; Colab numbers differ |
-| G | MNIST 784-64-10, 3 epochs | 94.0%, 95.7%, 96.6% on the test set, a few seconds |
+### Step 2. Weights and the forward pass (12 min)
 
-**What to look for while walking around.**
-- `X @ W` instead of `X @ W.T`: a shape error (115, 2) @ (8, 2). Ask them to print shapes.
-- `delta = p - y` without `/ n`: every group in the table fails by the same factor 115. Ask what the loss averages over.
-- `dZ = dH * (H > 0)`: also correct (H > 0 exactly when Z > 0). Accept it.
-- `dW = X.T @ dZ`: gives shape (2, 8), the transpose. The check fails on shape before it fails on numbers. Rule: every gradient has the shape of its parameter.
-- Pairs still in Part C at 1:05: show slide 13 again and live-code Part C on the projector, then let them continue from D.
+```python
+n_hidden = 128
+rng = np.random.default_rng(0)
+W1 = rng.normal(0, 0.05, (n_hidden, 784)); b1 = np.zeros(n_hidden)
+W2 = rng.normal(0, 0.05, (10, n_hidden));  b2 = np.zeros(10)
+print("jumlah parameter:", W1.size + b1.size + W2.size + b2.size)
+```
 
-## 5. Bug hunt (slide 17, Part F)
+Output: `jumlah parameter: 101770`. One row of W1 per hidden unit, as in Week 4 (`W` had one row per unit).
 
-`backprop_rusak` has two planted bugs. Do not tell pairs where they are.
+```python
+def relu(z):
+    return np.maximum(0, z)
 
-1. `dv = Z.T @ delta` instead of `H.T @ delta`. v multiplies H (after ReLU), not Z.
-2. `dZ = dH` instead of `dH * (Z > 0)`. The ReLU slope is missing.
 
-What the table shows:
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
 
-| Stage | W | a | v | c |
-|---|---|---|---|---|
-| as given | bug (3.2e-01) | bug (4.0e-01) | bug (2.9e-01) | correct |
-| after fixing `dv` | bug | bug | correct | correct |
-| after fixing `dZ` | correct | correct | correct | correct |
 
-The reasoning we want in their notes: c is correct, so `delta` is correct. v is wrong, so the line that computes `dv` is wrong. After that fix, W and a are still wrong, but they share `dZ`, so the error is in `dH` or `dZ`. `dH` matches step 3 of slide 10; `dZ` is missing the mask from step 4.
+def forward(X):
+    Z1 = X @ W1.T + b1          # (n, 128)
+    H = relu(Z1)                # (n, 128)
+    P = sigmoid(H @ W2.T + b2)  # (n, 10): satu probabilitas untuk setiap angka
+    return P, Z1, H
+```
 
-Training with the buggy version lowers the BCE from 0.65 to about 0.30 and then stalls (plot on slide 17), which is why this kind of bug survives without a check.
+Write the shape comments while typing: (n, 784) @ (784, 128) gives (n, 128). We return Z1 and H because the backward pass needs them.
 
-**AI policy.** This is one of the required "verify the assistant" tasks. Assistants are allowed and will often fix both lines at once. The grade is on the notes: for each bug, which group the table flagged, which line was wrong, and why. A note that only says "fixed by the AI" does not pass.
+```python
+P, Z1, H = forward(X_train[:3])
+print(P.shape)
+print(P.round(2))
+```
 
-## 6. MNIST bonus (slide 18, Part G)
+Output: shape `(3, 10)`, all values near 0.5. *"Network acak: semua output bilang 'mungkin'."*
 
-Run it on the projector at 1:40 if most pairs did not reach it. Say only:
-- 784 pixels in, 64 hidden ReLU units, 10 outputs.
-- The output uses softmax (a sigmoid for 10 classes) with cross-entropy. For that pair the slope at the output is P − Y, the same form as p − y. We do not derive it today.
-- The rest of the code is the five lines from slide 13, on 32 images per step.
+```python
+def akurasi(X, y):
+    tebakan = forward(X)[0].argmax(axis=1)   # output yang paling besar
+    return np.mean(tebakan == y)
 
-Week 6 rebuilds this in PyTorch and adds momentum and Adam.
 
-## 7. Discussion (slide 20): expected answers
+print("akurasi network acak:", akurasi(X_test, y_test))
+```
 
-1. Unit 1 has z₁ = −0.5 for this point, so ReLU outputs 0 and its slope is 0. Nudging w₁ or a₁ a little leaves h₁ = 0 and does not change the loss. Other points on the active side still give it a gradient; a unit that is flat for every point stops learning (a dead ReLU).
-2. Each step needs the one after it: dh needs ds, dz needs dh, dW needs dz. Going backwards computes each of them once and reuses it; going forwards would repeat the work for every parameter.
-3. The numerical gradient costs 2 forward passes per parameter (66 here, 203,540 for MNIST per step), backprop about one forward and one backward pass. We keep the numerical gradient as a simple, independent check for any gradient we write.
+Output: about 0.13. Ask why about 10% (10 classes, guessing).
 
-## 8. Big picture (slide 21)
+### Step 3. The loss (5 min)
 
-Backprop makes gradients cheap. From Week 9 the problems have no gradient at all: a black-box model, a yes/no choice per item, a simulator. Then we search without gradients (metaheuristics). Example from the lab: choosing which frames and patches of a video to keep for a frozen video-LLM is a yes/no choice per token, searched with BPSO and NSGA-II (TENCON 2026 poster). The final project combines both: an ML model plus a metaheuristic against a baseline.
+```python
+def loss(P, Y):
+    P = np.clip(P, 1e-12, 1 - 1e-12)
+    return np.mean(np.sum(-(Y * np.log(P) + (1 - Y) * np.log(1 - P)), axis=1))
 
-## 9. Before class
 
-- Check that Colab opens the notebook from the repo, and that the MNIST download (storage.googleapis.com) works on the lab network. If it does not, Part G is a demo from a mentor laptop; nothing else needs the internet after the first cell.
-- Paper and pens on every table for slides 7 and 10.
-- **Reading for Week 6:** UDL 6.3 to 6.5 (printed pages 86 to 92: momentum, Adam, hyperparameters) and 7.5 (pages 107 to 110: initialization).
+print(loss(forward(X_train[:1000])[0], Y_train[:1000]))   # network acak: sekitar 10 x ln 2 = 6,9
+```
+
+Output: 6.88. Week 3's BCE for each output, summed over 10 outputs (`axis=1`), averaged over images. With every p ≈ 0.5 each output costs ln 2 ≈ 0.69, times 10.
+
+### Step 4. The backward pass (15 min)
+
+Put slide 12 on the projector and type line by line, saying which step of slide 10 each line is.
+
+```python
+def backward(X, Y):
+    P, Z1, H = forward(X)
+    n = len(X)
+    dS = (P - Y) / n            # (n, 10)    kesalahan di setiap output: p - y, seperti Pekan 3
+    dW2 = dS.T @ H              # (10, 128)
+    db2 = dS.sum(axis=0)        # (10,)
+    dH = dS @ W2                # (n, 128)   blame untuk setiap hidden unit, dijumlah atas 10 output
+    dZ1 = dH * (Z1 > 0)         # (n, 128)   ReLU: nudge lewat (1) atau diblok (0)
+    dW1 = dZ1.T @ X             # (128, 784)
+    db1 = dZ1.sum(axis=0)       # (128,)
+    return dW1, db1, dW2, db2
+```
+
+- `dS`: step 1. `/ n` because the loss is an average.
+- `dW2`, `db2`: step 2, error × hidden value; the `@` adds up the images.
+- `dH`: step 3, slide 9's sum over the 10 outputs is this one product.
+- `dZ1`: step 3, the ReLU gate.
+- `dW1`, `db1`: step 4, blame × pixel.
+
+```python
+Xb, Yb = X_train[:64], Y_train[:64]
+dW1, db1, dW2, db2 = backward(Xb, Yb)
+print(dW1.shape, db1.shape, dW2.shape, db2.shape)   # bentuknya sama dengan W1, b1, W2, b2
+```
+
+Output: `(128, 784) (128,) (10, 128) (10,)`. *"Setiap gradien berbentuk sama dengan bobotnya."*
+
+### Step 5. Check a few slopes the slow way (5 min)
+
+```python
+def cek_satu_bobot(M, G, i, j, h=1e-5):
+    asli = M[i, j]
+    M[i, j] = asli + h
+    L_plus = loss(forward(Xb)[0], Yb)
+    M[i, j] = asli - h
+    L_min = loss(forward(Xb)[0], Yb)
+    M[i, j] = asli
+    print(f"backprop {G[i, j]: .8f}    numerik {(L_plus - L_min) / (2 * h): .8f}")
+
+
+cek_satu_bobot(W2, dW2, 3, 7)
+cek_satu_bobot(W2, dW2, 9, 10)
+cek_satu_bobot(W1, dW1, 5, 400)    # piksel 400 ada di tengah gambar
+cek_satu_bobot(W1, dW1, 12, 350)
+```
+
+Output: four lines, the two numbers agree to 8 digits (0.10511297, 0.02941214, 0.00976891, −0.00212215). This is slide 7's real nudge, in code. If a student picks a pixel near the border (for example column 0), both numbers are 0: border pixels are always black, so their weights never matter.
+
+### Step 6. Training with mini-batches (10 min)
+
+Show slide 14 first.
+
+```python
+eta = 0.5
+ukuran_batch = 64
+riwayat = []
+
+for epoch in range(3):
+    urutan = rng.permutation(len(X_train))
+    for mulai in range(0, len(X_train), ukuran_batch):
+        idx = urutan[mulai:mulai + ukuran_batch]
+        dW1, db1, dW2, db2 = backward(X_train[idx], Y_train[idx])
+        W1 -= eta * dW1
+        b1 -= eta * db1
+        W2 -= eta * dW2
+        b2 -= eta * db2
+        riwayat.append(loss(forward(X_train[idx])[0], Y_train[idx]))
+    print(f"epoch {epoch + 1}: akurasi pada 10.000 gambar uji {akurasi(X_test, y_test):.1%}")
+
+plot_loss(riwayat)
+```
+
+Output: 96.0%, 96.8%, 97.4%, a few seconds per epoch on Colab. The four update lines are Week 2's loop. While it runs: *"Setiap langkah hanya melihat 64 gambar."*
+
+### Step 7. Results (13 min)
+
+```python
+tebakan = forward(X_test)[0].argmax(axis=1)
+tampilkan_digit(X_test[:10], y_test[:10], tebakan[:10])
+```
+
+```python
+tampilkan_salah(X_test, y_test, tebakan)
+```
+
+Output: 259 wrong out of 10,000. Look at the mistakes together: many are digits a person would also hesitate on.
+
+```python
+tampilkan_bobot(W1)
+```
+
+Each hidden unit's 784 weights drawn as a 28 × 28 picture: blobs and strokes, the "features" from Week 4's "hidden layers learn their own inputs". A few stay noisy: units that are rarely active keep most of their random start (the ReLU gate blocks their gradient), and the speckle at the border never changes because border pixels are always 0.
+
+Then slide 15: ask for guesses, run one or two if time (change `n_hidden` or `eta`, then Runtime → Run after from the step 2 cell). The rest is homework.
+
+### Common typos
+
+| Symptom | Cause |
+|---|---|
+| `shapes (n,784) and (128,784) not aligned` | `X @ W1` instead of `X @ W1.T` |
+| the slope check differs by a factor of 64 | `/ n` missing in `dS` |
+| `dW1` has shape (784, 128) | `X.T @ dZ1` instead of `dZ1.T @ X` |
+| accuracy is stuck after rerunning cells out of order | the weights kept training; rerun from the step 2 cell |
+| step 7 shows the untrained network | the step 2 cell was run again after training |
+
+## 5. Homework: expected results
+
+Measured with the notebook as written (seed 0, 3 epochs):
+
+| n_hidden | eta | test accuracy | note |
+|---|---|---|---|
+| 128 | 0.5 | 97.4% | today |
+| 128 | 0.05 | 94.2% | steps too small, still improving |
+| 128 | 3 | 11.3% | steps overshoot (Week 2's η too large), outputs saturate |
+| 16 | 0.5 | 93.7% | fewer features |
+| 512 | 0.5 | 97.8% | small gain, more than twice the time |
+
+Expected answers to the four questions:
+1. A nudge to w₁ changes h₁, and h₁ reaches the loss only through w₂ (z₂ = w₂h₁). How much the loss feels that nudge depends on how strongly w₂ passes it on.
+2. Zero. ReLU's slope is 0 for z < 0, so a small nudge to that unit's weights leaves h = 0 and the loss unchanged. Images where the unit is active still give it a gradient.
+3. The numerical gradient needs 2 forward passes per parameter: 203,540 per step. Backprop gets all 101,770 slopes from one forward and one backward pass, because each backward step reuses the one before it.
+4. The loss jumps and the accuracy falls to about 10%. As in Week 2, with η too large each step overshoots the valley.
+
+## 6. Before class
+
+- Check that Colab opens the notebook from the repo, and that the MNIST download (storage.googleapis.com, 11 MB) works on the lab network. Ask students to run the helper cell at the start, before the lecture.
+- The lead mentor has the finished notebook on a second screen, not the projector.
+- **Reading:** UDL 7.1 to 7.4 (printed pages 96 to 107) for today's topic, and 6.3 to 6.5 (pages 86 to 92) for Week 6. Optional video: 3Blue1Brown, Neural Networks chapters 2 to 4.
