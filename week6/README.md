@@ -9,6 +9,6 @@ Week 5 wrote the forward pass, backward pass and update by hand in NumPy. This w
 | Folder | For | What |
 |---|---|---|
 | `notebooks/` | Students (Colab) | `01_pytorch_momentum_adam.ipynb`: the helper cell (data download, plots, animations, slider) and a heading for each step with an empty cell to type into |
-| `fasilitator/` | Mentors only | `panduan-mentor.md` (run sheet, the live-coding script with the exact code, expected outputs and what to say, whiteboard notes for momentum and Adam) and `kunci/` (the finished notebook) |
+| `fasilitator/` | Mentors only | `panduan-mentor.md` (run sheet, the live-coding script with the exact code, expected outputs and what to say, whiteboard notes for momentum and Adam), `naskah-mengajar.md` (a full teaching script in Indonesian: what to say, do, ask and write on the board, step by step) and `kunci/` (the finished notebook) |
 
 Start with `fasilitator/panduan-mentor.md`.

@@ -1,6 +1,6 @@
 # Week 6 mentor guide: PyTorch, momentum and Adam (2 hours)
 
-Mentor-facing (English, with Indonesian lines to say aloud). There is **no slide deck** this week: everything happens in the notebook on the projector. Type-along notebook: `../notebooks/01_pytorch_momentum_adam.ipynb` (only the helper cell is filled in). **No homework this week**: everything is done in class. Finished notebook: `kunci/01_pytorch_momentum_adam_kunci.ipynb`.
+Mentor-facing (English, with Indonesian lines to say aloud). There is **no slide deck** this week: everything happens in the notebook on the projector. Type-along notebook: `../notebooks/01_pytorch_momentum_adam.ipynb` (only the helper cell is filled in). **No homework this week**: everything is done in class. Finished notebook: `kunci/01_pytorch_momentum_adam_kunci.ipynb`. A full teaching script in Indonesian, with every line to say, question to ask and board note, is in `naskah-mengajar.md`.
 
 ## 1. Idea of the session
 
