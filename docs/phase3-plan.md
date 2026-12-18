@@ -99,15 +99,16 @@ Locked decisions from earlier phases: Option A (UDL + Luke), 16 teaching weeks p
 - **Format:** 45 minutes of intuition (3Blue1Brown style, one worked example with a real nudge), then 65 minutes of live coding that students type along in a notebook with only the helper cell filled in. Output layer: 10 sigmoids with Week 3's BCE, so the output error stays `p − y` and softmax is not needed.
 - **Deliverable:** the finished notebook, an experiment table (learning rate and hidden units, guess first) and five understanding questions.
 - **Class adds:** a few slopes checked against the numerical gradient, as the "is it right?" habit. Backprop is cheap gradients, which is exactly what W9+ problems lack.
-- **AI:** allowed. The planned bug hunt is dropped (decided for a simpler session); Week 6's planted-bug training loop remains.
+- **AI:** allowed. The planned bug hunt is dropped (decided for a simpler session); Week 6 shows the forgotten-zero_grad bug as a live demo instead.
 - **Feeds project:** testing mindset. Extra clinic this week.
 
-### Week 6. PyTorch, initialization, momentum and Adam (supplement week)
-- **Can do:** create tensors and use autograd. Rebuild W5's MNIST network in PyTorch and match the loss curve. Explain why initialization scale matters (moved here from Week 5). Run SGD, momentum and Adam and explain momentum in one sentence. Write a training loop (zero_grad, forward, loss, backward, step) and spot common mistakes.
-- **Source:** UDL ch6 §6.3-6.5 (pp 86-91), ch7 §7.5 (initialization), Notebooks 6.3-6.5, 7.3. Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
+### Week 6. PyTorch, momentum and Adam (supplement week)
+- **Can do:** create tensors and use autograd. Rebuild W5's MNIST network in PyTorch and reproduce W5's accuracies exactly. Write the five-line training loop (zero_grad, forward, loss, backward, step) and explain what forgetting zero_grad does. Explain why the starting weights must be random. Write plain GD, momentum and Adam in NumPy, explain momentum and Adam in one sentence each, and use them from `torch.optim`.
+- **Source:** UDL ch6 §6.3-6.5 (pp 86-92). Optional: UDL ch7 §7.5 (initialization). Supplement D2L §2.1, §2.5, §3.5, §5.2 (CC BY-SA 4.0, read online).
+- **Format:** all live coding in one type-along notebook, no slide deck. Part A: PyTorch, checked against W5's numbers (autograd gives the whiteboard's 1.462; the W5 network gives 96.0/96.8/97.4%). Part B: momentum and Adam as animations of balls racing on a 2-parameter narrow valley (slider for η and β), then on Rosenbrock. Part C: our Adam equals `torch.optim.Adam`; SGD, momentum and Adam on MNIST by changing one line.
 - **Hands-on:** optimizer race on the Rosenbrock function, the same function the metaheuristics use in W9-W10.
-- **Deliverable:** NumPy-versus-PyTorch comparison plus a training loop with a planted bug (forgotten zero_grad).
-- **Class adds:** one test function, many tools. Luke §11.2 test problems (pp 221-226) give the shared benchmark set.
+- **Deliverable:** none (no homework this week); the finished notebook is the record.
+- **Class adds:** one test function, many tools. Initialization is one demo (all weights equal: 128 hidden units stay identical, 11% accuracy). Luke §11.2 test problems (pp 221-226) give the shared benchmark set.
 - **AI:** allowed.
 - **Feeds project:** PyTorch skeleton for team code.
 
